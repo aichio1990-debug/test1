@@ -1,0 +1,559 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>乒乓球裁判规则在线测试系统</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: "Microsoft YaHei", sans-serif;
+        }
+        
+        body {
+            background-color: #f5f5f5;
+            color: #333;
+            line-height: 1.6;
+            padding: 20px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+        }
+        
+        .container {
+            max-width: 1000px;
+            margin: 0 auto;
+            background-color: #fff;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.1);
+        }
+        
+        header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 2px solid #eaeaea;
+        }
+        
+        h1 {
+            color: #d32f2f;
+            margin-bottom: 15px;
+            font-size: 32px;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+        
+        .description {
+            color: #666;
+            margin-bottom: 20px;
+            font-size: 16px;
+        }
+        
+        .stats {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 25px;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        
+        .stat-item {
+            text-align: center;
+            flex: 1;
+        }
+        
+        .stat-value {
+            font-size: 24px;
+            font-weight: bold;
+            color: #d32f2f;
+        }
+        
+        .stat-label {
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .question-container {
+            margin-bottom: 25px;
+            padding: 20px;
+            border: 1px solid #e0e0e0;
+            border-radius: 8px;
+            background-color: #fff;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+        }
+        
+        .question-text {
+            font-size: 20px;
+            font-weight: bold;
+            margin-bottom: 20px;
+            color: #333;
+            line-height: 1.5;
+        }
+        
+        .options {
+            margin-left: 10px;
+        }
+        
+        .option {
+            margin-bottom: 12px;
+            padding: 12px 15px;
+            cursor: pointer;
+            border-radius: 6px;
+            transition: all 0.3s;
+            border: 1px solid #e0e0e0;
+        }
+        
+        .option:hover {
+            background-color: #f0f0f0;
+            transform: translateY(-2px);
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .option.selected {
+            background-color: #e3f2fd;
+            border-left: 5px solid #2196f3;
+            box-shadow: 0 2px 8px rgba(33, 150, 243, 0.2);
+        }
+        
+        .option input {
+            margin-right: 12px;
+            transform: scale(1.2);
+        }
+        
+        .buttons {
+            display: flex;
+            justify-content: space-between;
+            margin-top: 30px;
+        }
+        
+        button {
+            padding: 12px 25px;
+            background-color: #d32f2f;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: all 0.3s;
+            box-shadow: 0 3px 5px rgba(0,0,0,0.1);
+        }
+        
+        button:hover {
+            background-color: #b71c1c;
+            transform: translateY(-2px);
+            box-shadow: 0 5px 10px rgba(0,0,0,0.15);
+        }
+        
+        button:active {
+            transform: translateY(0);
+        }
+        
+        button:disabled {
+            background-color: #cccccc;
+            cursor: not-allowed;
+            transform: none;
+            box-shadow: none;
+        }
+        
+        .feedback {
+            margin-top: 25px;
+            padding: 20px;
+            border-radius: 8px;
+            display: none;
+            animation: fadeIn 0.5s;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .correct {
+            background-color: #e8f5e9;
+            border-left: 5px solid #4caf50;
+        }
+        
+        .incorrect {
+            background-color: #ffebee;
+            border-left: 5px solid #f44336;
+        }
+        
+        .explanation {
+            margin-top: 15px;
+            font-style: italic;
+            color: #555;
+            line-height: 1.5;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #e0e0e0;
+            border-radius: 6px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(90deg, #4caf50, #8bc34a);
+            width: 0%;
+            transition: width 0.5s;
+            border-radius: 6px;
+        }
+        
+        .question-type {
+            display: inline-block;
+            padding: 5px 12px;
+            background-color: #e0e0e0;
+            border-radius: 20px;
+            font-size: 14px;
+            margin-bottom: 15px;
+            color: #555;
+        }
+        
+        .true-false-options {
+            display: flex;
+            gap: 20px;
+        }
+        
+        .result-summary {
+            text-align: center;
+            padding: 30px;
+            display: none;
+            animation: fadeIn 0.8s;
+        }
+        
+        .score {
+            font-size: 48px;
+            font-weight: bold;
+            color: #d32f2f;
+            margin: 25px 0;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .restart-btn {
+            background-color: #4caf50;
+            margin-top: 25px;
+            padding: 15px 30px;
+            font-size: 18px;
+        }
+        
+        .restart-btn:hover {
+            background-color: #388e3c;
+        }
+        
+        .question-number {
+            font-size: 14px;
+            color: #777;
+            margin-bottom: 10px;
+        }
+        
+        .correct-answer {
+            font-weight: bold;
+            color: #4caf50;
+            margin-top: 10px;
+        }
+        
+        .logo {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        
+        .logo-icon {
+            font-size: 40px;
+            color: #d32f2f;
+        }
+        
+        @media (max-width: 768px) {
+            .container {
+                padding: 20px;
+            }
+            
+            h1 {
+                font-size: 24px;
+            }
+            
+            .stats {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            .buttons {
+                flex-direction: column;
+                gap: 15px;
+            }
+            
+            button {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="logo">
+            <div class="logo-icon">🏓</div>
+        </div>
+        
+        <header>
+            <h1>乒乓球裁判规则在线测试系统</h1>
+            <p class="description">基于《乒乓球比赛规则》和《乒乓球竞赛规则讲解》设计的专业测试系统</p>
+        </header>
+        
+        <div class="progress-bar">
+            <div class="progress" id="progress"></div>
+        </div>
+        
+        <div class="stats">
+            <div class="stat-item">
+                <div class="stat-value" id="current-question-stat">1 / 10</div>
+                <div class="stat-label">题目进度</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="score-stat">0</div>
+                <div class="stat-label">得分</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="accuracy-stat">0%</div>
+                <div class="stat-label">正确率</div>
+            </div>
+            <div class="stat-item">
+                <div class="stat-value" id="answered-stat">0</div>
+                <div class="stat-label">已答题数</div>
+            </div>
+        </div>
+
+        <div id="quiz-area">
+            <div class="question-container">
+                <div class="question-number">第 <span id="q-number">1</span> 题</div>
+                <div class="question-text" id="question-text"></div>
+                <div class="options" id="options-container">
+                    <!-- Options will be injected here by JavaScript -->
+                </div>
+            </div>
+            
+            <div class="buttons">
+                <button id="submit-btn">提交答案</button>
+                <button id="next-btn" style="display: none;">下一题</button>
+            </div>
+
+            <div class="feedback" id="feedback-area">
+                <!-- Feedback will be injected here -->
+            </div>
+        </div>
+
+        <div class="result-summary" id="result-summary-area">
+            <h2>测试结束！</h2>
+            <p>恭喜您完成所有题目！</p>
+            <div class="score" id="final-score">8 / 10</div>
+            <button class="restart-btn" onclick="location.reload()">重新测试</button>
+        </div>
+
+    </div>
+
+    <script>
+        // Quiz data array
+        const questions = [
+            {
+                question: "在乒乓球单打比赛中，一方运动员发球时，球触及了球网装置后落在了对方的台区。裁判员应该如何判罚？",
+                options: ["判发球方得一分", "判接发球方得一分", "判重发球（该回合不计分）", "判发球方失一分"],
+                answer: "C",
+                explanation: "根据国际乒联规则，如果发出的球触及球网装置（包括球网、网柱等），此后成为合法发球（落在对方台区），应判重发球，该回合不计分，双方重新发球。"
+            },
+            {
+                question: "乒乓球比赛中，运动员发球时必须将球几乎垂直向上抛起，且球离开不执拍手手掌后的上升高度不得少于多少厘米？",
+                options: ["10 厘米", "16 厘米", "20 厘米", "25 厘米"],
+                answer: "B",
+                explanation: "国际乒联规则规定，发球员必须用手将球几乎垂直地向上抛起，不得使球旋转，并使球在离开不执拍手手掌之后上升不少于16厘米。"
+            },
+            {
+                question: "在一局乒乓球比赛中，双方比分打到 10:10 平分后，比赛规则有何特殊规定？",
+                options: ["任何一方先得 11 分者获胜", "领先对方 1 分者获胜", "领先对方 2 分者获胜，并每人轮发一分球", "比赛结束，重新开一局"],
+                answer: "C",
+                explanation: "当双方比分都达到10分（10平）后，比赛进入加分阶段，需要某一方领先对方2分才算赢得该局。同时，发球和接发球次序不变，但每人只轮发一分球。"
+            },
+            {
+                question: "在乒乓球双打比赛中，发球的球应先后触及发球员和接发球员各自的哪个半区？",
+                options: ["发球员的左半区，接发球员的左半区", "发球员的左半区，接发球员的右半区", "发球员的右半区，接发球员的左半区", "发球员的右半区，接发球员的右半区"],
+                answer: "D",
+                explanation: "在双打比赛中，球应首先触及发球员的右半区（包括中线），然后直接越过或绕过球网装置，触及接发球员的右半区（包括中线）。"
+            },
+            {
+                question: "在双打比赛中，当一方运动员击球后，其同伴在球触及对方台区之前触球，应如何判罚？",
+                options: ["判击球方失一分", "判对方得一分", "判重发球", "比赛继续进行，此球有效"],
+                answer: "B",
+                explanation: "乒乓球双打规则要求运动员按次序轮流合法还击，如果运动员击球次序错误（包括同伴在球未到对方台区前触球），对方将得一分。"
+            },
+            {
+                question: "在一局双打比赛的决胜局中，当一方比分达到多少分时，双方应交换场地和接发球次序？",
+                options: ["3分", "5分", "7分", "10分"],
+                answer: "B",
+                explanation: "在双打比赛的决胜局中，任何一方先得到5分时，应交换场地和接发球次序。"
+            },
+            {
+                question: "运动员在比赛过程中用非执拍手触及了比赛台面，应如何判罚？",
+                options: ["判运动员警告一次", "判对方得一分", "判重发球", "比赛继续，此球有效"],
+                answer: "B",
+                explanation: "根据规则，运动员的非执拍手触及比赛台面，对方得一分。"
+            },
+            {
+                question: "在正常情况下（非轮换发球法），每局比赛中每方运动员轮流发多少个球后交换发球权？",
+                options: ["1个", "2个", "3个", "5个"],
+                answer: "B",
+                explanation: "每局比赛中，除10平或轮换发球法外，每得两分后交换发球权，即每方轮流发2分球。"
+            },
+            {
+                question: "裁判员怀疑运动员的发球动作不合法，但不能确定，且这是该运动员在本场比赛中第一次出现这种情况，裁判员应该怎么做？",
+                options: ["判罚运动员失一分", "判重发球", "警告运动员，不予判分", "立即中断比赛，报告裁判长"],
+                answer: "C",
+                explanation: "裁判员怀疑发球动作不合法，但不能确定且是第一次发生时，应警告运动员不判分。再次发生类似情况则判失一分。"
+            },
+            {
+                question: "乒乓球比赛中，球在比赛状态中触及了球网装置（非发球时），应如何判罚？",
+                options: ["判该回合球死，对方得一分", "判该回合重发球", "此球有效，比赛继续", "判该回合球死，发球方失一分"],
+                answer: "C",
+                explanation: "在合法还击后，球触网是好球，比赛继续进行。"
+            }
+        ];
+
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let answeredCount = 0;
+        let selectedOptionIndex = null;
+
+        const questionTextEl = document.getElementById('question-text');
+        const optionsContainerEl = document.getElementById('options-container');
+        const submitBtn = document.getElementById('submit-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const feedbackAreaEl = document.getElementById('feedback-area');
+        const progressEl = document.getElementById('progress');
+        const quizAreaEl = document.getElementById('quiz-area');
+        const resultSummaryAreaEl = document.getElementById('result-summary-area');
+        
+        // Stat elements
+        const currentQuestionStatEl = document.getElementById('current-question-stat');
+        const scoreStatEl = document.getElementById('score-stat');
+        const accuracyStatEl = document.getElementById('accuracy-stat');
+        const answeredStatEl = document.getElementById('answered-stat');
+        const qNumberEl = document.getElementById('q-number');
+        
+
+        function loadQuestion() {
+            if (currentQuestionIndex >= questions.length) {
+                showResult();
+                return;
+            }
+
+            const currentQuestion = questions[currentQuestionIndex];
+            qNumberEl.textContent = currentQuestionIndex + 1;
+            questionTextEl.textContent = currentQuestion.question;
+            optionsContainerEl.innerHTML = '';
+            selectedOptionIndex = null;
+            feedbackAreaEl.style.display = 'none';
+            submitBtn.style.display = 'block';
+            nextBtn.style.display = 'none';
+
+            currentQuestion.options.forEach((option, index) => {
+                const optionEl = document.createElement('div');
+                optionEl.classList.add('option');
+                const radioInput = document.createElement('input');
+                radioInput.type = 'radio';
+                radioInput.name = 'question-option';
+                radioInput.id = `option${index}`;
+                radioInput.value = String.fromCharCode(65 + index); // A, B, C, D
+                
+                const label = document.createElement('label');
+                label.htmlFor = `option${index}`;
+                label.textContent = option;
+
+                optionEl.appendChild(radioInput);
+                optionEl.appendChild(label);
+
+                optionEl.addEventListener('click', () => {
+                    radioInput.checked = true;
+                    selectedOptionIndex = index;
+                    document.querySelectorAll('.option').forEach(opt => opt.classList.remove('selected'));
+                    optionEl.classList.add('selected');
+                });
+
+                optionsContainerEl.appendChild(optionEl);
+            });
+            updateStats();
+        }
+
+        function submitAnswer() {
+            if (selectedOptionIndex === null) {
+                alert('请选择一个答案！');
+                return;
+            }
+
+            const currentQuestion = questions[currentQuestionIndex];
+            const correctOptionValue = currentQuestion.answer;
+            const selectedOptionValue = String.fromCharCode(65 + selectedOptionIndex);
+
+            answeredCount++;
+
+            if (selectedOptionValue === correctOptionValue) {
+                score++;
+                showFeedback(true, currentQuestion.explanation);
+            } else {
+                showFeedback(false, currentQuestion.explanation, correctOptionValue);
+            }
+
+            // Disable options after submission
+            document.querySelectorAll('input[name="question-option"]').forEach(input => input.disabled = true);
+            
+            submitBtn.style.display = 'none';
+            nextBtn.style.display = 'block';
+            updateStats();
+        }
+
+        function showFeedback(isCorrect, explanation, correctAnswer = '') {
+            feedbackAreaEl.style.display = 'block';
+            feedbackAreaEl.classList.remove('correct', 'incorrect');
+            if (isCorrect) {
+                feedbackAreaEl.classList.add('correct');
+                feedbackAreaEl.innerHTML = `<strong>回答正确！🎉</strong><div class="explanation">${explanation}</div>`;
+            } else {
+                feedbackAreaEl.classList.add('incorrect');
+                feedbackAreaEl.innerHTML = `<strong>回答错误。😞</strong><br><span class="correct-answer">正确答案是: ${correctAnswer}</span><div class="explanation">${explanation}</div>`;
+            }
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < questions.length) {
+                loadQuestion();
+            } else {
+                showResult();
+            }
+        }
+
+        function updateStats() {
+            currentQuestionStatEl.textContent = `${currentQuestionIndex + 1} / ${questions.length}`;
+            scoreStatEl.textContent = score;
+            answeredStatEl.textContent = answeredCount;
+            const accuracy = answeredCount === 0 ? 0 : Math.round((score / answeredCount) * 100);
+            accuracyStatEl.textContent = `${accuracy}%`;
+            progressEl.style.width = `${(currentQuestionIndex / questions.length) * 100}%`;
+        }
+
+        function showResult() {
+            quizAreaEl.style.display = 'none';
+            resultSummaryAreaEl.style.display = 'block';
+            document.getElementById('final-score').textContent = `${score} / ${questions.length}`;
+            progressEl.style.width = '100%';
+        }
+
+        submitBtn.addEventListener('click', submitAnswer);
+        nextBtn.addEventListener('click', nextQuestion);
+
+        // Initialize the quiz
+        loadQuestion();
+    </script>
+</body>
+</html>
